@@ -6,3 +6,5 @@ typedef struct n{
 
 int get_number_nodes();
 int get_links_nodes();
+int get_start_nodes();
+int get_end_nodes();

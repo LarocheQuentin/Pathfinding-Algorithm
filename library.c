@@ -63,3 +63,59 @@ int get_links_nodes(){ // give the ending node of the graph
     return count; // everything went good
 }
 
+int get_start_nodes(){ // give the stating node of the graph
+
+    FILE* file; //
+    char buffer[256]; // array that  stores the line  we will read 
+    int number; // variable that stores the value  we will contain
+
+    file = fopen("labyrinth.txt", "r"); // open the file 
+
+    if(file == NULL){ // check if the file is empty
+        return -1; // if so return -1
+    }
+   while (fscanf(file, "%s", buffer) == 1) { // read word by word and stock it
+
+        if (strcmp(buffer, "#start") == 0) { // locate where the word == #start  
+            
+            if (fscanf(file, "%d", &number) == EOF){ // read number after word
+                // if EOF
+                printf("erreur de scanf"); // print error 
+                return -1; 
+            }
+            printf("%s: %d\n",buffer + 1, number); // erase the # and print
+            break; // allow us to get out of the while
+        }
+    }
+    fclose(file); // close the file 
+    return 0; // everything went good
+}
+
+int get_end_nodes(){ // give the ending node of the graph
+
+    FILE* file; //
+    char buffer[256]; // array that  stores the line  we will read 
+    int number; // variable that stores the value  we will contain
+
+    file = fopen("labyrinth.txt", "r"); // open the file 
+
+    if(file == NULL){ // check if the file is empty
+        return -1; // if so return -1
+    }
+   while (fscanf(file, "%s", buffer) == 1) { // read word by word and stock it
+
+        if (strcmp(buffer, "#end") == 0) { // locate where the word == #end
+
+            if (fscanf(file, "%d", &number) == EOF){ // read number after word
+                // if EOF
+                printf("erreur de scanf"); // print error 
+                return -1; 
+            }
+            printf("%s: %d\n",buffer + 1, number); // erase the # and print
+            break; // allow us to get out of the while
+        }
+    }
+    fclose(file); // close the file 
+    return 0; // everything went good
+}
+
