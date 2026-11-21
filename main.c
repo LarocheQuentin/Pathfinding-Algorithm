@@ -2,9 +2,9 @@
 #include <string.h>
 #include "library.h"
 
-int main(){
-    get_number_nodes();
-    get_links_nodes();
-    get_start_nodes();
-    get_end_nodes();
+int main(int argc ,char *argv[]){
+    get_number_nodes(argc, argv);
+    get_links_nodes(argc, argv);
+    get_start_nodes(argc, argv);
+    get_end_nodes(argc, argv);
 }

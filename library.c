@@ -2,27 +2,27 @@
 #include <stdio.h>
 #include <string.h>
 
-int get_number_nodes(){
+int get_number_nodes(int argc ,char *argv[]){ // give the lenght of the graph
     
-    FILE* file; /*pointer to an opened file*/
-    char buffer[256];   /*array of 256 chars to store the text we read*/
-    int number; /*integer to store a number read from the file*/
+    FILE* file; // pointer to an opened file 
+    char buffer[256]; // array of 256 chars to store the text we read
+    int number; // integer to store a number read from the file
     
-    file = fopen("labyrinth.txt", "r"); /*open "file.txt" in read mode ("r")*/
+    file = fopen(argv[1], "r"); // open "file.txt" in read mode ("r")
     
-    if(file == NULL){ /*if fopen failed,return an error code*/
+    if(file == NULL){ // if fopen failed,return an error code
         printf("le fichier ne peut pas être trouvé ou ne peut être ouvert");
         return 1;
     }
-    while (fscanf(file, "%s", buffer) == 1) { /* Read the file word by word */
+    while (fscanf(file, "%s", buffer) == 1) { // Read the file word by word 
         
-        if (strcmp(buffer, "#nodes") == 0) { /*find if the word is exactly "#nodes"*/
+        if (strcmp(buffer, "#nodes") == 0) { // find if the word ==  #nodes
             
-            if (fscanf(file, "%d", &number) == EOF){	/* Read the first number after "#nodes" stop if there is nothing left to read */
+            if (fscanf(file, "%d", &number) == EOF){ // Read the int after nodes 
                 printf("erreur de scanf");
                 return -1;
             }
-            printf("%s: %d\n",buffer + 1, number);	/* Print the section name without the '#', then the number */
+            printf("%s: %d\n",buffer + 1, number); // Print without the # 
             break;  /* Stop searching */
         }
     }
@@ -30,14 +30,14 @@ int get_number_nodes(){
     return 0;
 }
 
-int get_links_nodes(){ // give the ending node of the graph
+int get_links_nodes(int argc ,char *argv[]){ // give the links node of the graph
 
     FILE* file; //
-    char buffer[256];// array that  stores the line  we will read 
+    char buffer[256];// array that stores the line  we will read 
     char c; // variable that contains '-'
     int count=0; // variable that will count the '-'
 
-	file = fopen("labyrinth.txt", "r"); // open the file 
+	file = fopen(argv[1], "r"); // open the file that we choose 
 
 	if(file == NULL){ // check if the file is empty
         return -1; // if so return -1
@@ -56,20 +56,20 @@ int get_links_nodes(){ // give the ending node of the graph
 
            }
         }
-    printf("%s: %d\n",buffer + 1, count);// print the count 
+    printf("%s: %d\n",buffer + 1, count); // print the count 
 
 
     fclose(file); // close the file 
     return count; // everything went good
 }
 
-int get_start_nodes(){ // give the stating node of the graph
+int get_start_nodes(int argc ,char *argv[]){ // give node where node == start
 
     FILE* file; //
     char buffer[256]; // array that  stores the line  we will read 
     int number; // variable that stores the value  we will contain
 
-    file = fopen("labyrinth.txt", "r"); // open the file 
+    file = fopen(argv[1], "r"); // open the file that we choose
 
     if(file == NULL){ // check if the file is empty
         return -1; // if so return -1
@@ -91,13 +91,13 @@ int get_start_nodes(){ // give the stating node of the graph
     return 0; // everything went good
 }
 
-int get_end_nodes(){ // give the ending node of the graph
+int get_end_nodes(int argc ,char *argv[]){ // give the ending node of the graph
 
     FILE* file; //
     char buffer[256]; // array that  stores the line  we will read 
     int number; // variable that stores the value  we will contain
 
-    file = fopen("labyrinth.txt", "r"); // open the file 
+    file = fopen(argv[1], "r"); // open the file that we chose 
 
     if(file == NULL){ // check if the file is empty
         return -1; // if so return -1
