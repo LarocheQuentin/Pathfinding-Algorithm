@@ -1,5 +1,6 @@
 #include "library.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 int get_number_nodes(char *filename){ // give the lenght of the graph
@@ -12,7 +13,7 @@ int get_number_nodes(char *filename){ // give the lenght of the graph
     
     if(file == NULL){ // if fopen failed,return an error code
         printf("le fichier ne peut pas être trouvé ou ne peut être ouvert");
-        return 1;
+        return -1;
     }
     while (fscanf(file, "%s", buffer) == 1) { // Read the file word by word 
         
@@ -20,9 +21,10 @@ int get_number_nodes(char *filename){ // give the lenght of the graph
             
             if (fscanf(file, "%d", &number_nodes) == EOF){ // Read the int
                 printf("erreur de scanf");
+                fclose(file);
                 return -1;
             }
-            
+            fclose(file);
             return number_nodes;  /* Stop searching */
         }
     }
@@ -82,9 +84,10 @@ int get_start_nodes(char *filename){ // give node where node == start
             if (fscanf(file, "%d", &start) == EOF){ // read number after word
                 // if EOF
                 printf("erreur de scanf"); // print error 
+                fclose(file);
                 return -1; 
             }
-            
+            fclose(file);
             return start; // allow us to get out of the while
         }
     }
@@ -113,10 +116,52 @@ int get_end_nodes(char *filename){ // give the ending node of the graph
                 printf("erreur de scanf"); // print error 
                 return -1; 
             }
-            
+            fclose(file);
             return end; // return end 
         }
     }
     fclose(file); // close the file 
     return -1; // says there is a problem
+}
 
+static void add_link(node *a, node *b){
+    int i = 0;
+    while(a->links[i] != NULL)
+        i++;
+    a->links[i] = b;
+}
+
+node** init_node(char *filename){
+    int number_nodes = get_number_nodes(filename);
+    if (number_nodes <= 0)
+        return NULL;
+
+    node **graph = malloc((number_nodes + 1) *sizeof(Node *));
+    for(int i = 0; i < number_nodes; i++){
+        graph[i] = malloc(sizeof(Node));
+        graph[i]->id = i + 1;
+        graph[i]->links = calloc(number_nodes + 1, sizeof(Node *));
+    }
+    graph[number_nodes] = NULL;
+
+    FILE *file = fopen(filename, "r");
+    if(file == NULL)
+        return NULL;
+
+    char buffer[256];
+    int a, b;
+
+    while (fscanf(file, "%s", buffer) == 1){
+        if(strcmp(buffer, "#links") == 0){
+            while(fscanf(file, "%d-%d", &a, &b) == 2){
+                if(a < 1 || a > number_nodes || b < 1 || b > number_nodes)
+                    continue;
+                add_link(graph[a - 1], graph[b - 1]);
+                add_link(graph[b - 1], graph[a - 1]);
+            }
+            break;
+        }
+    }
+    fclose(file);
+    return graph;
+}
