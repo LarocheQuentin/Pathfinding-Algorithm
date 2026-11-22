@@ -4,7 +4,9 @@ typedef struct n{
 } Node;
 
 
-int get_number_nodes(int argc ,char *argv[]);
-int get_links_nodes(int argc ,char *argv[]);
-int get_start_nodes(int argc ,char *argv[]);
-int get_end_nodes(int argc ,char *argv[]);
+int get_number_nodes(char *filename);
+int get_links_nodes(char *filename);
+int get_start_nodes(char *filename);
+int get_end_nodes(char *filename);
+
+Node** init_node( char *filename );

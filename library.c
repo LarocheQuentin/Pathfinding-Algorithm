@@ -2,13 +2,13 @@
 #include <stdio.h>
 #include <string.h>
 
-int get_number_nodes(int argc ,char *argv[]){ // give the lenght of the graph
+int get_number_nodes(char *filename){ // give the lenght of the graph
     
     FILE* file; // pointer to an opened file 
     char buffer[256]; // array of 256 chars to store the text we read
-    int number; // integer to store a number read from the file
+    int number_nodes; // integer to store a number read from the file
     
-    file = fopen(argv[1], "r"); // open "file.txt" in read mode ("r")
+    file = fopen(filename, "r"); // open "file.txt" in read mode ("r")
     
     if(file == NULL){ // if fopen failed,return an error code
         printf("le fichier ne peut pas être trouvé ou ne peut être ouvert");
@@ -18,26 +18,27 @@ int get_number_nodes(int argc ,char *argv[]){ // give the lenght of the graph
         
         if (strcmp(buffer, "#nodes") == 0) { // find if the word ==  #nodes
             
-            if (fscanf(file, "%d", &number) == EOF){ // Read the int after nodes 
+            if (fscanf(file, "%d", &number_nodes) == EOF){ // Read the int
                 printf("erreur de scanf");
                 return -1;
             }
-            printf("%s: %d\n",buffer + 1, number); // Print without the # 
-            break;  /* Stop searching */
+            
+            return number_nodes;  /* Stop searching */
         }
     }
     fclose(file); /*Close the file*/
-    return 0;
+    return -1; // says there is a problem
+
 }
 
-int get_links_nodes(int argc ,char *argv[]){ // give the links node of the graph
+int get_links_nodes(char *filename){ // give the links node of the graph
 
     FILE* file; //
     char buffer[256];// array that stores the line  we will read 
     char c; // variable that contains '-'
-    int count=0; // variable that will count the '-'
+    int links_count=0; // variable that will count the '-'
 
-	file = fopen(argv[1], "r"); // open the file that we choose 
+	file = fopen(filename, "r"); // open the file that we choose 
 
 	if(file == NULL){ // check if the file is empty
         return -1; // if so return -1
@@ -50,26 +51,26 @@ int get_links_nodes(int argc ,char *argv[]){ // give the links node of the graph
 	            c = fgetc(file); // read the character
 
 	           if ( c == '-') // we detect the links
-                  count ++; // add 1 to the count
+                  links_count ++; // add 1 to the count
 
         	}while(c != EOF); // while we are not in the end of file
 
            }
         }
-    printf("%s: %d\n",buffer + 1, count); // print the count 
-
+    
 
     fclose(file); // close the file 
-    return count; // everything went good
+    return links_count; // says there is a problem
+
 }
 
-int get_start_nodes(int argc ,char *argv[]){ // give node where node == start
+int get_start_nodes(char *filename){ // give node where node == start
 
     FILE* file; //
     char buffer[256]; // array that  stores the line  we will read 
-    int number; // variable that stores the value  we will contain
+    int start; // variable that stores the value  we will contain
 
-    file = fopen(argv[1], "r"); // open the file that we choose
+    file = fopen(filename, "r"); // open the file that we choose
 
     if(file == NULL){ // check if the file is empty
         return -1; // if so return -1
@@ -78,26 +79,27 @@ int get_start_nodes(int argc ,char *argv[]){ // give node where node == start
 
         if (strcmp(buffer, "#start") == 0) { // locate where the word == #start  
             
-            if (fscanf(file, "%d", &number) == EOF){ // read number after word
+            if (fscanf(file, "%d", &start) == EOF){ // read number after word
                 // if EOF
                 printf("erreur de scanf"); // print error 
                 return -1; 
             }
-            printf("%s: %d\n",buffer + 1, number); // erase the # and print
-            break; // allow us to get out of the while
+            
+            return start; // allow us to get out of the while
         }
     }
     fclose(file); // close the file 
-    return 0; // everything went good
+    return -1; // says there is a problem
+
 }
 
-int get_end_nodes(int argc ,char *argv[]){ // give the ending node of the graph
+int get_end_nodes(char *filename){ // give the ending node of the graph
 
     FILE* file; //
     char buffer[256]; // array that  stores the line  we will read 
-    int number; // variable that stores the value  we will contain
+    int end; // variable that stores the value  we will contain
 
-    file = fopen(argv[1], "r"); // open the file that we chose 
+    file = fopen(filename, "r"); // open the file that we chose 
 
     if(file == NULL){ // check if the file is empty
         return -1; // if so return -1
@@ -106,16 +108,15 @@ int get_end_nodes(int argc ,char *argv[]){ // give the ending node of the graph
 
         if (strcmp(buffer, "#end") == 0) { // locate where the word == #end
 
-            if (fscanf(file, "%d", &number) == EOF){ // read number after word
+            if (fscanf(file, "%d", &end) == EOF){ // read number after word
                 // if EOF
                 printf("erreur de scanf"); // print error 
                 return -1; 
             }
-            printf("%s: %d\n",buffer + 1, number); // erase the # and print
-            break; // allow us to get out of the while
+            
+            return end; // return end 
         }
     }
     fclose(file); // close the file 
-    return 0; // everything went good
-}
+    return -1; // says there is a problem
 
