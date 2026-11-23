@@ -124,44 +124,88 @@ int get_end_nodes(char *filename){ // give the ending node of the graph
     return -1; // says there is a problem
 }
 
-static void add_link(node *a, node *b){
+void add_link(Node *a, Node *b){
     int i = 0;
     while(a->links[i] != NULL)
         i++;
     a->links[i] = b;
 }
 
-node** init_node(char *filename){
-    int number_nodes = get_number_nodes(filename);
-    if (number_nodes <= 0)
-        return NULL;
+void link_nodes(Node **graph, int number_nodes, int a, int b){
+    if(a < 1 || a > number_nodes || b < 1 || b > number_nodes || a == b)
+        return;
+    add_link(graph[a - 1], graph[b - 1]);
+    add_link(graph[b - 1], graph[a - 1]);
+}
 
-    node **graph = malloc((number_nodes + 1) *sizeof(Node *));
-    for(int i = 0; i < number_nodes; i++){
-        graph[i] = malloc(sizeof(Node));
-        graph[i]->id = i + 1;
-        graph[i]->links = calloc(number_nodes + 1, sizeof(Node *));
-    }
-    graph[number_nodes] = NULL;
-
+int load_links(Node **graph, int number_nodes, const char *filename){
     FILE *file = fopen(filename, "r");
     if(file == NULL)
-        return NULL;
+        return -1;
 
     char buffer[256];
     int a, b;
 
-    while (fscanf(file, "%s", buffer) == 1){
+    while(fscanf(file, "%255s", buffer) == 1){
         if(strcmp(buffer, "#links") == 0){
-            while(fscanf(file, "%d-%d", &a, &b) == 2){
-                if(a < 1 || a > number_nodes || b < 1 || b > number_nodes)
-                    continue;
-                add_link(graph[a - 1], graph[b - 1]);
-                add_link(graph[b - 1], graph[a - 1]);
-            }
+            while(fscanf(file, "%d-%d", &a, &b) == 2)
+                link_nodes(graph, number_nodes, a, b);
             break;
         }
     }
     fclose(file);
+    return 0;
+}
+
+void free_graph(Node **graph){
+    if(graph == NULL)
+        return;
+    for(int i = 0; graph[i] != NULL; i++){
+        free(graph[i]->links);
+        free(graph[i]);
+    }
+    free(graph);
+}
+
+void print_graph(Node **graph){
+    if(graph == NULL)
+        return;
+    for(int i = 0; graph[i] != NULL; i++){
+        printf("Node %d :", graph[i]->id);
+        for(int j = 0; graph[i]->links[j] != NULL; j++)
+            printf(" %d", graph[i]->links[j]->id);
+        printf("\n");
+    }
+}
+
+ Node **init_node(char *filename){
+    int number_nodes = get_number_nodes(filename);
+    if(number_nodes <= 0)
+        return NULL;
+
+    Node **graph = calloc(number_nodes + 1, sizeof(Node *));
+    if(graph == NULL)
+        return NULL;
+
+    for(int i = 0; i < number_nodes; i++){
+        graph[i] = malloc(sizeof(Node));
+        if(graph[i] == NULL){
+            free_graph(graph);
+            return NULL;
+        }
+        graph[i]->id = i + 1;
+        graph[i]->links = calloc(number_nodes + 1, sizeof(Node *));
+        if(graph[i]->links == NULL){
+            free(graph[i]);
+            graph[i] = NULL;
+            free_graph(graph);
+            return NULL;
+        }
+    }
+
+    if(load_links(graph, number_nodes, filename) != 0){
+        free_graph(graph);
+        return NULL;
+    }
     return graph;
 }

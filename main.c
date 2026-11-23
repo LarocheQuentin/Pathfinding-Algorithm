@@ -14,14 +14,13 @@ int main(int argc ,char *argv[]){
     
     Node **graph = init_node(argv[1]);
  */   
-node **graph = init_node("labyrinth.txt");
+Node **graph = init_node("labyrinth.txt");
 
-for (int i = 0; graph[i] != NULL; i++) {
-        printf("Noeud %d ->", graph[i]->id);
-        for (int j = 0; graph[i]->links[j] != NULL; j++)
-            printf(" %d", graph[i]->links[j]->id);
-        printf("\n");
-    }
+if(graph == NULL)
+    return 1;
 
-    return 0;
+print_graph(graph);
+
+free_graph(graph);
+return 0;
 }
