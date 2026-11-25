@@ -7,7 +7,7 @@ int get_number_nodes(char *filename){ // give the lenght of the graph
     
     FILE* file; // pointer to an opened file 
     char buffer[256]; // array of 256 chars to store the text we read
-    int number_nodes; // integer to store a number read from the file
+    int count_nodes = 0; // integer to store a number read from the file
     
     file = fopen(filename, "r"); // open "file.txt" in read mode ("r")
     
@@ -15,21 +15,18 @@ int get_number_nodes(char *filename){ // give the lenght of the graph
         printf("le fichier ne peut pas être trouvé ou ne peut être ouvert");
         return -1;
     }
-    while (fscanf(file, "%s", buffer) == 1) { // Read the file word by word 
-        
-        if (strcmp(buffer, "#nodes") == 0) { // find if the word ==  #nodes
-            
-            if (fscanf(file, "%d", &number_nodes) == EOF){ // Read the int
-                printf("erreur de scanf");
-                fclose(file);
-                return -1;
+    
+    while (fgets(buffer,sizeof(buffer), file ) != NULL) { // Read evry line
+         buffer[strcspn(buffer,"\r\n")]='\0'; // vanish all the backline
+        if  (strlen(buffer) > 0 && // check if line empty
+            strchr(buffer, '#') == NULL && // if compose by '#'
+            strchr(buffer,'-')==NULL) // or '-'
+            {
+                count_nodes++;// count 
             }
-            fclose(file);
-            return number_nodes;  /* Stop searching */
-        }
-    }
+        }  
     fclose(file); /*Close the file*/
-    return -1; // says there is a problem
+    return count_nodes; // return the number of count
 
 }
 
@@ -182,7 +179,6 @@ void print_graph(Node **graph){
     int number_nodes = get_number_nodes(filename);
     if(number_nodes <= 0)
         return NULL;
-
     Node **graph = calloc(number_nodes + 1, sizeof(Node *));
     if(graph == NULL)
         return NULL;
@@ -199,10 +195,9 @@ void print_graph(Node **graph){
             free(graph[i]);
             graph[i] = NULL;
             free_graph(graph);
-            return NULL;
+            return NULL; 
         }
     }
-
     if(load_links(graph, number_nodes, filename) != 0){
         free_graph(graph);
         return NULL;
