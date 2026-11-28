@@ -190,6 +190,7 @@ void print_graph(Node **graph){
             return NULL;
         }
         graph[i]->id = i + 1;
+        graph[i]->visited=0;
         graph[i]->links = calloc(number_nodes + 1, sizeof(Node *));
         if(graph[i]->links == NULL){
             free(graph[i]);
@@ -203,4 +204,27 @@ void print_graph(Node **graph){
         return NULL;
     }
     return graph;
+}
+
+void display_nodes(Node *start){
+    if (start ==NULL){
+        return;
+    }
+
+    if (start->visited == 1){
+        return;
+    }
+
+    start->visited = 1;
+    printf("%d\n", start->id);
+
+    for (int i =0; start->links[i]!= NULL; i++){
+        display_nodes(start->links[i]);
+    }
+}
+
+void reset_visited(Node ** graph){
+    for (int i=0; graph[i]!= NULL;i++){
+        graph[i]->visited = 0;
+    }
 }

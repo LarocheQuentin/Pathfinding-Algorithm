@@ -3,7 +3,7 @@
 #include "library.h"
 
 int main(int argc ,char *argv[]){
-  /*  int number_nodes = get_number_nodes( argv[1]);
+    int number_nodes = get_number_nodes( argv[1]);
     printf("nodes: %d\n",number_nodes);
     int links_nodes = get_links_nodes(argv[1]);
     printf("links: %d\n",links_nodes);
@@ -13,14 +13,14 @@ int main(int argc ,char *argv[]){
     printf("end: %d\n",end);
     
     Node **graph = init_node(argv[1]);
- */   
-Node **graph = init_node("labyrinth.txt");
+ 
+  
 
-if(graph == NULL)
-    return 1;
+  if(graph == NULL)
+      return 1;
 
-print_graph(graph);
-
-free_graph(graph);
-return 0;
+  print_graph(graph);
+  display_nodes(graph[start -  1]);
+  free_graph(graph);
+  return 0;
 }
