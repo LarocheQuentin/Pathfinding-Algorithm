@@ -5,6 +5,13 @@ typedef struct n{
     struct n **links;
 } Node; 
 
+typedef enum{
+    FILE_NOT_FOUND = 1,
+    NO_START_NODE = 2,
+    NO_END_NODE = 3,
+    BAD_FILE_FORMAT = 4
+} Error;
+
 int get_number_nodes(char *filename);
 int get_links_nodes(char *filename);
 int get_start_nodes(char *filename);
@@ -20,3 +27,5 @@ void reset_nodes(Node ** graph);
 Node **get_unconnected_nodes(Node **nodes, int size, Node *head);
 void shortest_path(Node *start, Node *end, int number_nodes);
 void print_path(Node *end);
+int check_file(char *filename);
+void print_error(int err);

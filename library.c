@@ -308,3 +308,47 @@ void print_path(Node *end){
     printf("%d ", end->id);
 
 }
+
+int check_file(char *filename){
+    FILE *file = fopen(filename, "r");
+    if(file == NULL)
+        return FILE_NOT_FOUND;
+    char buffer[256];
+    int has_nodes = 0, has_links = 0;
+    int has_start = 0, has_end = 0;             
+    int has_start_value = 0, has_end_value = 0;      
+    int value;
+    while(fscanf(file, "%255s", buffer) == 1){
+        if(strcmp(buffer, "#nodes") == 0)
+            has_nodes = 1;
+        else if(strcmp(buffer, "#links") == 0)
+            has_links = 1;
+        else if(strcmp(buffer, "#start") == 0){
+            has_start = 1;
+            if(fscanf(file, "%d", &value) == 1)
+                has_start_value = 1;
+        }
+        else if(strcmp(buffer, "#end") == 0){
+            has_end = 1;
+            if(fscanf(file, "%d", &value) == 1)
+                has_end_value = 1;
+        }
+    }
+    fclose(file);
+    if(!has_nodes || !has_links || !has_start || !has_end)
+        return BAD_FILE_FORMAT;
+    if(!has_start_value)
+        return NO_START_NODE;
+    if(!has_end_value)
+        return NO_END_NODE;
+    return 0;
+}
+
+void print_error(int err){
+    switch(err){
+        case FILE_NOT_FOUND:  fprintf(stderr, "Erreur : FILE_NOT_FOUND\n"); break;
+        case NO_START_NODE:   fprintf(stderr, "Erreur : NO_START_NODE\n"); break;
+        case NO_END_NODE:     fprintf(stderr, "Erreur : NO_END_NODE\n"); break;
+        case BAD_FILE_FORMAT: fprintf(stderr, "Erreur : BAD_FILE_FORMAT\n"); break;
+    }
+}
