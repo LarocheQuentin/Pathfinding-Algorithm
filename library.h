@@ -1,6 +1,7 @@
 typedef struct n{
     int id;
     int visited;
+    struct n *parent;
     struct n **links;
 } Node; 
 
@@ -15,4 +16,7 @@ int load_links(Node **graph, int number_nodes, const char *filename);
 void free_graph(Node **graph);
 void print_graph(Node **graph);
 void display_nodes(Node *start);
-void reset_visited(Node ** graph);
+void reset_nodes(Node ** graph);
+Node **get_unconnected_nodes(Node **nodes, int size, Node *head);
+void shortest_path(Node *start, Node *end, int number_nodes);
+void print_path(Node *end);

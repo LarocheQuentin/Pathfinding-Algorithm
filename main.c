@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "library.h"
 
@@ -13,7 +14,7 @@ int main(int argc ,char *argv[]){
     printf("end: %d\n",end);
     
     Node **graph = init_node(argv[1]);
- 
+    
   
 
   if(graph == NULL)
@@ -21,6 +22,16 @@ int main(int argc ,char *argv[]){
 
   print_graph(graph);
   display_nodes(graph[start -  1]);
+  Node **unconnected = get_unconnected_nodes(graph, number_nodes, graph[start - 1]);
+  printf("unconnected nodes:\n");
+  for (int i = 0; unconnected[i] != NULL; i++)
+      printf("%d ",unconnected[i]->id);
+  reset_nodes(graph);
+  shortest_path(graph[start-1],graph[end-1],  number_nodes);
+  printf("\n pathfinding: ");
+  print_path(graph[end-1]);
+  free(unconnected);
+  
   free_graph(graph);
   return 0;
 }

@@ -121,18 +121,20 @@ int get_end_nodes(char *filename){ // give the ending node of the graph
     return -1; // says there is a problem
 }
 
-void add_link(Node *a, Node *b){
-    int i = 0;
-    while(a->links[i] != NULL)
-        i++;
-    a->links[i] = b;
+void add_link(Node *neighbor_1, Node *neighbor_2){ // create 2 tmp nodes
+    int i = 0; 
+    while(neighbor_1->links[i] != NULL) // read elmt by elmt until the last
+        i++; // pass to the other elmt
+    neighbor_1->links[i] = neighbor_2; // 
 }
 
-void link_nodes(Node **graph, int number_nodes, int a, int b){
-    if(a < 1 || a > number_nodes || b < 1 || b > number_nodes || a == b)
+void link_nodes(Node **graph, int number_nodes, int neighbor_1, int neighbor_2){
+    if(neighbor_1 < 1 || neighbor_1 > number_nodes
+        || neighbor_2 < 1 || neighbor_2 > number_nodes
+        || neighbor_1 == neighbor_2)
         return;
-    add_link(graph[a - 1], graph[b - 1]);
-    add_link(graph[b - 1], graph[a - 1]);
+    add_link(graph[neighbor_1 - 1], graph[neighbor_2 - 1]);
+    add_link(graph[neighbor_2 - 1], graph[neighbor_1 - 1]);
 }
 
 int load_links(Node **graph, int number_nodes, const char *filename){
@@ -141,12 +143,12 @@ int load_links(Node **graph, int number_nodes, const char *filename){
         return -1;
 
     char buffer[256];
-    int a, b;
+    int neighbor_1, neighbor_2;
 
     while(fscanf(file, "%255s", buffer) == 1){
         if(strcmp(buffer, "#links") == 0){
-            while(fscanf(file, "%d-%d", &a, &b) == 2)
-                link_nodes(graph, number_nodes, a, b);
+            while(fscanf(file, "%d-%d", &neighbor_1, &neighbor_2) == 2)
+                link_nodes(graph, number_nodes, neighbor_1, neighbor_2);
             break;
         }
     }
@@ -191,6 +193,7 @@ void print_graph(Node **graph){
         }
         graph[i]->id = i + 1;
         graph[i]->visited=0;
+        graph[i]->parent= NULL;
         graph[i]->links = calloc(number_nodes + 1, sizeof(Node *));
         if(graph[i]->links == NULL){
             free(graph[i]);
@@ -205,6 +208,7 @@ void print_graph(Node **graph){
     }
     return graph;
 }
+
 
 void display_nodes(Node *start){
     if (start ==NULL){
@@ -223,8 +227,84 @@ void display_nodes(Node *start){
     }
 }
 
-void reset_visited(Node ** graph){
+void visited_nodes(Node *start){
+    if (start ==NULL){
+        return;
+    }
+
+    if (start->visited == 1){
+        return;
+    }
+
+    start->visited = 1;
+
+    for (int i =0; start->links[i]!= NULL; i++){
+        visited_nodes(start->links[i]);
+    }
+}
+
+void reset_nodes(Node ** graph){
     for (int i=0; graph[i]!= NULL;i++){
         graph[i]->visited = 0;
+        graph[i]->parent = NULL;
     }
+}
+
+Node** get_unconnected_nodes(Node **nodes, int size, Node *head){
+    if (nodes == NULL || head == NULL  || size <= 0)
+        return NULL;
+
+    reset_nodes(nodes);
+    visited_nodes(head);
+
+    Node **unconnected = calloc(size + 1, sizeof(Node * ));
+    if (unconnected == NULL)
+        return NULL;
+
+    int count = 0;
+    for (int i = 0; i < size; i++){
+        if (nodes[i]->visited == 0)
+            unconnected[count++] = nodes[i];
+    }
+
+
+    reset_nodes(nodes); 
+    return unconnected;
+}
+
+void shortest_path(Node *start, Node *end, int number_nodes){
+    Node **tmp_array = malloc(number_nodes*sizeof(Node *));
+    int start_tmp_array = 0;
+    int end_tmp_array = 0;
+    start->visited =1;
+    tmp_array[end_tmp_array] = start;
+    end_tmp_array ++;
+    while (start_tmp_array<end_tmp_array){
+        Node *current = tmp_array[start_tmp_array];
+        start_tmp_array++;
+        if (current == end)
+            break;
+        for (int i=0; current->links[i]!=NULL;i++){
+            Node *neighbor = current->links[i];
+            if (neighbor->visited ==0){
+                neighbor->visited =1;
+                neighbor->parent = current;
+                tmp_array[end_tmp_array] = neighbor;
+                end_tmp_array++;
+            
+
+            }
+        }
+    }
+
+    free(tmp_array);
+}
+
+void print_path(Node *end){
+    if (end == NULL)
+        return;
+    if (end->parent != NULL)
+        print_path(end->parent);
+    printf("%d ", end->id);
+
 }
