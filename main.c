@@ -20,7 +20,7 @@ int main(int argc ,char *argv[]){
   if(graph == NULL)
       return 1;
 
-  print_graph(graph);
+  
   display_nodes(graph[start -  1]);
   Node **unconnected = get_unconnected_nodes(graph, number_nodes, graph[start - 1]);
   printf("unconnected nodes:\n");
@@ -28,8 +28,10 @@ int main(int argc ,char *argv[]){
       printf("%d ",unconnected[i]->id);
   reset_nodes(graph);
   shortest_path(graph[start-1],graph[end-1],  number_nodes);
-  printf("\n pathfinding: ");
+  printf("\npathfinding: ");
   print_path(graph[end-1]);
+  printf("\n");
+
   free(unconnected);
   
   free_graph(graph);
