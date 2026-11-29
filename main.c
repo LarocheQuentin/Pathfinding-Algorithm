@@ -95,10 +95,10 @@ int main(int argc, char *argv[]){
         printf("\n");
     }
 
-    // The short cut
+    // The shortest path
     reset_nodes(graph);
     shortest_path(graph[start-1], graph[end-1], number_nodes);
-    printf("pathfinding:\n ");
+    printf("pathfinding:\n");
     if(graph[end-1]->visited == 0)
         printf("no path");
     else

@@ -21,12 +21,15 @@ make re     # remove and rebuild everything
 ./pathfinding
 ```
 
-The program reads the `labyrinth.txt` file, which describes the graph.
+The program reads the `filename.txt` file, which describes the graph.
 
 ## File format
 
-```
 #nodes
+...
+#start
+...
+#end
 ...
 #links
 ...
@@ -34,4 +37,6 @@ The program reads the `labyrinth.txt` file, which describes the graph.
 
 ## How it works
 
-The labyrinth is represented as a graph: **nodes** are the points of the labyrinth and **links** are the passages between them. The algorithm looks for a path between the start node and the end node.
+The path is represented as a graph: **nodes** are the points of the path and 
+**links** are the passages between them. The algorithm looks for the shortest 
+path between the start node and the end node.
