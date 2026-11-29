@@ -10,7 +10,7 @@ int get_number_nodes(char *filename){ // give the lenght of the graph
     file = fopen(filename, "r"); // open "file.txt" in read mode ("r")
     if(file == NULL){ // if fopen failed,return an error code
         printf("le fichier ne peut pas être trouvé ou ne peut être ouvert");
-        return -1;
+        return FILE_NOT_FOUND;
     }
     while (fgets(buffer,sizeof(buffer), file ) != NULL) { // Read evry line
          buffer[strcspn(buffer,"\r\n")]='\0'; // vanish all the backline
@@ -32,7 +32,7 @@ int get_links_nodes(char *filename){ // give the links node of the graph
     int links_count=0; // variable that will count the '-'
 	file = fopen(filename, "r"); // open the file that we choose 
 	if(file == NULL) // check if the file is empty
-        return -1; // if so return -1
+        return FILE_NOT_FOUND;
     while (fscanf(file, "%s", buffer) == 1) { // read word by word and stock it
         if (strcmp(buffer, "#links") == 0) { // locate where the word == #links 
             do{ 
@@ -52,20 +52,20 @@ int get_start_nodes(char *filename){ // give node where node == start
     int start; // variable that stores the value  we will contain
     file = fopen(filename, "r"); // open the file that we choose
     if(file == NULL)// check if the file is empty
-        return -1; // if so return -1
+        return FILE_NOT_FOUND;
    while (fscanf(file, "%s", buffer) == 1) { // read word by word and stock it
         if (strcmp(buffer, "#start") == 0) { // locate where the word == #start  
             if (fscanf(file, "%d", &start) == EOF){ // read number after word
                 printf("erreur de scanf"); // print error 
                 fclose(file);
-                return -1; 
+                return NO_START_NODE; 
             }
             fclose(file);
             return start; // allow us to get out of the while
         }
     }
     fclose(file); // close the file 
-    return -1; // says there is a problem
+    return 0;
 }
 
 int get_end_nodes(char *filename){ // give the ending node of the graph
@@ -74,20 +74,20 @@ int get_end_nodes(char *filename){ // give the ending node of the graph
     int end; // variable that stores the value  we will contain
     file = fopen(filename, "r"); // open the file that we chose 
     if(file == NULL) // check if the file is empty
-        return -1; // if so return -1
+        return FILE_NOT_FOUND;
    while (fscanf(file, "%s", buffer) == 1) { // read word by word and stock it
         if (strcmp(buffer, "#end") == 0) { // locate where the word == #end
             if (fscanf(file, "%d", &end) == EOF){ // read number after word
                 // if EOF
                 printf("erreur de scanf"); // print error 
-                return -1; 
+                return NO_END_NODE; 
             }
             fclose(file);
             return end; // return end 
         }
     }
     fclose(file); // close the file 
-    return -1; // says there is a problem
+    return 0;
 }
 
 void add_link(Node *node_1, Node *node_2){ // create 2 tmp nodes
@@ -109,7 +109,7 @@ void link_nodes(Node **graph, int number_nodes, int node_1, int node_2){
 int load_links(Node **graph, int number_nodes, const char *filename){
     FILE *file = fopen(filename, "r"); // open the file that we chose
     if(file == NULL) // check if the file is empty
-        return -1; // if so return -1
+        return FILE_NOT_FOUND;
 
     char buffer[256]; // array that  stores the line  we will read
     int node_1, node_2; // variable that stores the value  we will contain
@@ -342,7 +342,7 @@ int no_start_value(char *filename){ // check if #start has a value
     char buffer[256]; // array that  stores the line  we will read
     FILE *file = fopen(filename, "r"); // open the file that we chose
     if(file == NULL) // check if the file is empty
-        return FILE_NOT_FOUND; // if so return -1
+        return FILE_NOT_FOUND; 
     int has_start_value = 0; // variable that checks if #start has a value
     while ((fscanf(file, "%255s", buffer) == 1)){ // read word by word and stock 
         if(strcmp(buffer, "#start") == 0){ // locate where the word == #start
@@ -364,7 +364,7 @@ int no_end_value(char *filename){ // check if #end has a value
     char buffer[256]; // array that  stores the line  we will read
     FILE *file = fopen(filename, "r"); // open the file that we chose
     if(file == NULL) // check if the file is empty
-        return FILE_NOT_FOUND; // if so return -1
+        return FILE_NOT_FOUND;
     int has_end_value = 0; // variable that checks if #end has a value
     while ((fscanf(file, "%255s", buffer) == 1)){ // read word by word and stock
         if(strcmp(buffer, "#end") == 0){ // locate where the word == #end
