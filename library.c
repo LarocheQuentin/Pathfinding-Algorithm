@@ -256,46 +256,140 @@ void print_path(Node *end){ // print
     
 }
 
-int check_file(char *filename){
-    FILE *file = fopen(filename, "r");
-    if(file == NULL)
-        return FILE_NOT_FOUND;
-    char buffer[256];
-    int has_nodes = 0, has_links = 0;
-    int has_start = 0, has_end = 0;             
-    int has_start_value = 0, has_end_value = 0;      
-    int value;
-    while(fscanf(file, "%255s", buffer) == 1){
-        if(strcmp(buffer, "#nodes") == 0)
-            has_nodes = 1;
-        else if(strcmp(buffer, "#links") == 0)
-            has_links = 1;
-        else if(strcmp(buffer, "#start") == 0){
-            has_start = 1;
-            if(fscanf(file, "%d", &value) == 1)
-                has_start_value = 1;
-        }
-        else if(strcmp(buffer, "#end") == 0){
-            has_end = 1;
-            if(fscanf(file, "%d", &value) == 1)
-                has_end_value = 1;
-        }
-    }
-    fclose(file);
-    if(!has_nodes || !has_links || !has_start || !has_end)
-        return BAD_FILE_FORMAT;
-    if(!has_start_value)
-        return NO_START_NODE;
-    if(!has_end_value)
-        return NO_END_NODE;
-    return 0;
+int error_file(char *filename){ // check if file
+    FILE *file = fopen(filename, "r"); // open file
+    if(file == NULL) // check
+        return FILE_NOT_FOUND; // if not return error
+    fclose(file); // close file
+    return 0; // everything went good
 }
 
-void print_error(int err){
-    switch(err){
-        case FILE_NOT_FOUND:  fprintf(stderr, "Erreur : FILE_NOT_FOUND\n"); break;
-        case NO_START_NODE:   fprintf(stderr, "Erreur : NO_START_NODE\n"); break;
-        case NO_END_NODE:     fprintf(stderr, "Erreur : NO_END_NODE\n"); break;
-        case BAD_FILE_FORMAT: fprintf(stderr, "Erreur : BAD_FILE_FORMAT\n"); break;
+int no_section_start(char *filename){ // check if #start exist
+    FILE *file = fopen(filename, "r"); // open file
+    if(file == NULL) // if not 
+        return FILE_NOT_FOUND; // return error
+    char buffer[256]; // contains the line
+    int has_start = 0; 
+    while ((fscanf(file, "%255s", buffer) == 1)){ // read word by word and stock 
+        if(strcmp(buffer, "#start") == 0) // find #start
+                has_start = 1;  // if found, set has_start to 1
+        }
+    if(!has_start){ // if not found
+        fclose(file); // close file
+        return BAD_FILE_FORMAT; // return error
+    }
+    fclose(file); // close file
+    return 0;// return 0 if everything is good
+}
+
+int no_section_end(char *filename){
+    FILE *file = fopen(filename, "r"); // open file
+    char buffer[256]; // contains the line
+    if(file == NULL) // if not
+        return FILE_NOT_FOUND; // return error
+    int has_end = 0; // initialize has_end to 0
+    while ((fscanf(file, "%255s", buffer) == 1)){ // read word by word and stock
+        if(strcmp(buffer, "#end") == 0) // find #end
+                has_end = 1; // if found, set has_end to 1
+    }
+    if(!has_end){ // if not found
+        fclose(file); // close file
+        return BAD_FILE_FORMAT; // return error
+    }
+    fclose(file);// close file
+    return 0;// return 0 if everything is good
+}
+
+int no_section_links(char *filename){ // check if #links exist
+    FILE *file = fopen(filename, "r");// open file
+    char buffer[256];// contains the line
+    if(file == NULL)// if not
+        return FILE_NOT_FOUND;// return error
+    int has_links = 0;// initialize has_links to 0
+    while ((fscanf(file, "%255s", buffer) == 1)){// read word by word and stock
+        if(strcmp(buffer, "#links") == 0) // find #links
+                has_links = 1;// if found, set has_links to 1
+    }
+    if(!has_links){// if not found
+        fclose(file);// close file
+        return BAD_FILE_FORMAT;// return error
+    }
+    fclose(file);// close file
+    return 0;// return 0 if everything is good
+}
+
+
+int no_section_node(char *filename){ // check if #nodes exist
+    FILE *file = fopen(filename, "r"); // open file
+    char buffer[256]; // contains the line
+    if(file == NULL) // if not
+        return FILE_NOT_FOUND; // return error
+    int has_nodes = 0; //
+    while ((fscanf(file, "%255s", buffer) == 1)){ // read word by word and stock
+        if(strcmp(buffer, "#nodes") == 0)// find #nodes
+                has_nodes = 1; // if found, set has_nodes to 1
+    }
+    if(!has_nodes){ // if not found 
+        fclose(file);// close file
+        return BAD_FILE_FORMAT; // return error
+    }
+    fclose(file); // close file
+    return 0; // return 0 if everything is good
+}
+
+int no_start_value(char *filename){ // check if #start has a value
+    int value; // variable that stores the value  we will contain
+    char buffer[256]; // array that  stores the line  we will read
+    FILE *file = fopen(filename, "r"); // open the file that we chose
+    if(file == NULL) // check if the file is empty
+        return FILE_NOT_FOUND; // if so return -1
+    int has_start_value = 0; // variable that checks if #start has a value
+    while ((fscanf(file, "%255s", buffer) == 1)){ // read word by word and stock 
+        if(strcmp(buffer, "#start") == 0){ // locate where the word == #start
+            if(fscanf(file, "%d", &value) == 1) // read number after word
+                has_start_value = 1; // if we read an int set to 1
+        }
+    }
+    if(!has_start_value){ // if not found
+        fclose(file); // close file
+        return NO_START_NODE; // return error
+    }
+    fclose(file); // close file
+    return 0; // return 0 if everything is good
+}
+
+
+int no_end_value(char *filename){ // check if #end has a value
+    int value; // variable that stores the value  we will contain
+    char buffer[256]; // array that  stores the line  we will read
+    FILE *file = fopen(filename, "r"); // open the file that we chose
+    if(file == NULL) // check if the file is empty
+        return FILE_NOT_FOUND; // if so return -1
+    int has_end_value = 0; // variable that checks if #end has a value
+    while ((fscanf(file, "%255s", buffer) == 1)){ // read word by word and stock
+        if(strcmp(buffer, "#end") == 0){ // locate where the word == #end
+            if(fscanf(file, "%d", &value) == 1) // read number after word
+                has_end_value = 1; // if we read an int set to 1
+        }
+    }
+     if(!has_end_value){ // if not found
+        fclose(file); // close file
+        return NO_END_NODE; // return error
+     }
+    fclose(file);// close file
+    return 0; // return 0 if everything is good
+}
+
+
+void print_error(int error){ // print error message based on error code
+    switch(error){ // switch statement to handle different error codes
+        case FILE_NOT_FOUND:  
+        fprintf(stderr, "Erreur : FILE_NOT_FOUND\n"); break;
+        case NO_START_NODE:   
+        fprintf(stderr, "Erreur : NO_START_NODE\n"); break;
+        case NO_END_NODE:     
+        fprintf(stderr, "Erreur : NO_END_NODE\n"); break;
+        case BAD_FILE_FORMAT: 
+        fprintf(stderr, "Erreur : BAD_FILE_FORMAT\n"); break;
     }
 }

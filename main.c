@@ -9,14 +9,47 @@ int main(int argc, char *argv[]){
         return FILE_NOT_FOUND;
     }
 
-    // 1. Validation du fichier (une seule fois, au début)
-    int err = check_file(argv[1]);
-    if(err != 0){
-        print_error(err);
-        return err;
+    // check the file
+    int error;
+    error = error_file(argv[1]);
+    if (error != 0){
+        print_error(error);
+        return error;
     }
+    error = no_section_start(argv[1]);
+    if (error != 0){
+        print_error(error);
+        return error;
+    }
+    error = no_section_end(argv[1]);
+    if (error != 0){
+        print_error(error);
+        return error;
+    }
+    error = no_section_links(argv[1]);
+    if (error != 0){
+        print_error(error);
+        return error;
+    }
+    error = no_section_node(argv[1]);
+    if (error != 0){
+        print_error(error);
+        return error;
+    }
+    error = no_start_value(argv[1]);
+    if (error != 0){
+        print_error(error);
+        return error;
+    }
+    error = no_end_value(argv[1]);
+    if (error != 0){
+        print_error(error);
+        return error;
+    }
+    
+    
 
-    // 2. Lecture des données
+    // get datas (read and print values)
     int number_nodes = get_number_nodes(argv[1]);
     if(number_nodes <= 0){
         print_error(BAD_FILE_FORMAT);
@@ -41,34 +74,38 @@ int main(int argc, char *argv[]){
     }
     printf("end: %d\n", end);
 
-    // 3. Construction du graphe
+    // build the graph
     Node **graph = init_node(argv[1]);
     if(graph == NULL){
         print_error(BAD_FILE_FORMAT);
         return BAD_FILE_FORMAT;
     }
 
-    // 4. Noeuds non connectés
-    Node **unconnected = get_unconnected_nodes(graph, number_nodes, graph[start-1]);
+    // print the unconnected nodes
+    Node **unconnected = 
+    get_unconnected_nodes(graph, number_nodes, graph[start-1]);
     if(unconnected == NULL){
         free_graph(graph);
         return BAD_FILE_FORMAT;
     }
-    printf("unconnected nodes:\n");
-    for(int i = 0; unconnected[i] != NULL; i++)
-        printf("%d ", unconnected[i]->id);
+    if(unconnected[0] != NULL){    // print only if there is at least one
+        printf("unconnected nodes:\n");
+        for(int i = 0; unconnected[i] != NULL; i++)
+            printf("%d ", unconnected[i]->id);
+        printf("\n");
+    }
 
-    // 5. Plus court chemin
+    // The short cut
     reset_nodes(graph);
     shortest_path(graph[start-1], graph[end-1], number_nodes);
-    printf("\npathfinding:\n ");
+    printf("pathfinding:\n ");
     if(graph[end-1]->visited == 0)
         printf("no path");
     else
         print_path(graph[end-1]);
     printf("\n");
 
-    // 6. Libération de la mémoire
+    // free the memory
     free(unconnected);
     free_graph(graph);
     return 0;
